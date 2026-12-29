@@ -1,0 +1,38 @@
+name: SunnyHop
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: NO
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+
+targets:
+  SunnyHop:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: SunnyHop
+        excludes:
+          - Info.plist
+    resources:
+      - path: SunnyHop/Assets.xcassets
+    settings:
+      base:
+        INFOPLIST_FILE: SunnyHop/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.SunnyHop
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        UIStatusBarHidden: YES
+        ENABLE_PREVIEWS: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+    scheme:
+      testTargets: []

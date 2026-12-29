@@ -1,0 +1,329 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D841097EB19C30644C625CFE /* SunnyHopApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CD54658A68B1A409560C50 /* SunnyHopApp.swift */; };
+		08AA4F493561328BA0AD22E2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118DBA90AA6C01C1A84696BA /* ContentView.swift */; };
+		15FCEBAC46481EFB84A353F0 /* GameState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A592CA4FE6FC2EC115169825 /* GameState.swift */; };
+		2EF51EE817A3B0FFFC2F4B54 /* LevelData.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10EE170FE48541BD79DD55A /* LevelData.swift */; };
+		78F975CB772A70ED21B89C4D /* PixelArtFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B9154EE45DD8BD3D1B89E5 /* PixelArtFactory.swift */; };
+		FB209931D888704D225830EA /* SoundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33BD20BB0F230CC0C4ED82A9 /* SoundManager.swift */; };
+		64DFAD6A891882A40B0775CE /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CC19DCAFA06140E4E28C5D7 /* GameScene.swift */; };
+		92D6C0FF8CCF1CE9F40819EC /* HUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A24DBFF80EDCFF0B45B0891 /* HUDView.swift */; };
+		DE04F7E66FEFD1D2F781D237 /* TouchControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3D1957859A09A3E4876238 /* TouchControlsView.swift */; };
+		F1A6239A04EDBA8BF4F65353 /* OverlayViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF48EB16CE2BABEAA8A2C80 /* OverlayViews.swift */; };
+		FF0EB23E89E22F3470712ADD /* KeyboardInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27DD8D647CC0BD26B0B960D6 /* KeyboardInputView.swift */; };
+		0764010B3AB8FC62FCEC0B22 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B07D03F422D515087687C2FA /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		D1CD54658A68B1A409560C50 /* SunnyHopApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunnyHopApp.swift; sourceTree = "<group>"; };
+		118DBA90AA6C01C1A84696BA /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A592CA4FE6FC2EC115169825 /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
+		C10EE170FE48541BD79DD55A /* LevelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelData.swift; sourceTree = "<group>"; };
+		11B9154EE45DD8BD3D1B89E5 /* PixelArtFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelArtFactory.swift; sourceTree = "<group>"; };
+		33BD20BB0F230CC0C4ED82A9 /* SoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundManager.swift; sourceTree = "<group>"; };
+		3CC19DCAFA06140E4E28C5D7 /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
+		5A24DBFF80EDCFF0B45B0891 /* HUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDView.swift; sourceTree = "<group>"; };
+		8A3D1957859A09A3E4876238 /* TouchControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchControlsView.swift; sourceTree = "<group>"; };
+		2FF48EB16CE2BABEAA8A2C80 /* OverlayViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayViews.swift; sourceTree = "<group>"; };
+		27DD8D647CC0BD26B0B960D6 /* KeyboardInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardInputView.swift; sourceTree = "<group>"; };
+		B07D03F422D515087687C2FA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FAD30CCCE38F3DD75AFD162C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		33DBA8FF9E297E1FB31A6925 /* SunnyHop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SunnyHop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		343D1DD7205B0A781E9E52F0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		7FDADAA32D10C48D8C0CD5A8 = {
+			isa = PBXGroup;
+			children = (
+				5014728714F8A947D080D1A7 /* SunnyHop */,
+				94B904E898CF342DEF739E25 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5014728714F8A947D080D1A7 /* SunnyHop */ = {
+			isa = PBXGroup;
+			children = (
+				55AACC68E4EBEB15BB262EE4 /* App */,
+				59246B5A9130508109A4877A /* Models */,
+				E6E6A5A4062BAD174CFC39F9 /* Graphics */,
+				27B88B315E4E5A573B77CA7E /* Audio */,
+				4817D072AF81DD4DDF87D40B /* Game */,
+				A397A6815385972647D7A91D /* Views */,
+				B07D03F422D515087687C2FA /* Assets.xcassets */,
+				FAD30CCCE38F3DD75AFD162C /* Info.plist */,
+			);
+			path = SunnyHop;
+			sourceTree = "<group>";
+		};
+		94B904E898CF342DEF739E25 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				33DBA8FF9E297E1FB31A6925 /* SunnyHop.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		55AACC68E4EBEB15BB262EE4 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D1CD54658A68B1A409560C50 /* SunnyHopApp.swift */,
+				118DBA90AA6C01C1A84696BA /* ContentView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		59246B5A9130508109A4877A /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A592CA4FE6FC2EC115169825 /* GameState.swift */,
+				C10EE170FE48541BD79DD55A /* LevelData.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		E6E6A5A4062BAD174CFC39F9 /* Graphics */ = {
+			isa = PBXGroup;
+			children = (
+				11B9154EE45DD8BD3D1B89E5 /* PixelArtFactory.swift */,
+			);
+			path = Graphics;
+			sourceTree = "<group>";
+		};
+		27B88B315E4E5A573B77CA7E /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				33BD20BB0F230CC0C4ED82A9 /* SoundManager.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		4817D072AF81DD4DDF87D40B /* Game */ = {
+			isa = PBXGroup;
+			children = (
+				3CC19DCAFA06140E4E28C5D7 /* GameScene.swift */,
+			);
+			path = Game;
+			sourceTree = "<group>";
+		};
+		A397A6815385972647D7A91D /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				5A24DBFF80EDCFF0B45B0891 /* HUDView.swift */,
+				8A3D1957859A09A3E4876238 /* TouchControlsView.swift */,
+				2FF48EB16CE2BABEAA8A2C80 /* OverlayViews.swift */,
+				27DD8D647CC0BD26B0B960D6 /* KeyboardInputView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		48596D08B86669B84BB34F53 /* SunnyHop */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6CEC8DCE55A78309224869FE /* Build configuration list for PBXNativeTarget "SunnyHop" */;
+			buildPhases = (
+				99A235E7DFCF53647BB953A4 /* Sources */,
+				343D1DD7205B0A781E9E52F0 /* Frameworks */,
+				9FAD0B6A72F4123DEF01D72D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SunnyHop;
+			productName = SunnyHop;
+			productReference = 33DBA8FF9E297E1FB31A6925 /* SunnyHop.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		689A362E5BDD714DB40EA347 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					48596D08B86669B84BB34F53 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = 91C7428B61671C612BBCC81A /* Build configuration list for PBXProject "SunnyHop" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 7FDADAA32D10C48D8C0CD5A8;
+			productRefGroup = 94B904E898CF342DEF739E25 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				48596D08B86669B84BB34F53 /* SunnyHop */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9FAD0B6A72F4123DEF01D72D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0764010B3AB8FC62FCEC0B22 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		99A235E7DFCF53647BB953A4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D841097EB19C30644C625CFE /* SunnyHopApp.swift in Sources */,
+				08AA4F493561328BA0AD22E2 /* ContentView.swift in Sources */,
+				15FCEBAC46481EFB84A353F0 /* GameState.swift in Sources */,
+				2EF51EE817A3B0FFFC2F4B54 /* LevelData.swift in Sources */,
+				78F975CB772A70ED21B89C4D /* PixelArtFactory.swift in Sources */,
+				FB209931D888704D225830EA /* SoundManager.swift in Sources */,
+				64DFAD6A891882A40B0775CE /* GameScene.swift in Sources */,
+				92D6C0FF8CCF1CE9F40819EC /* HUDView.swift in Sources */,
+				DE04F7E66FEFD1D2F781D237 /* TouchControlsView.swift in Sources */,
+				F1A6239A04EDBA8BF4F65353 /* OverlayViews.swift in Sources */,
+				FF0EB23E89E22F3470712ADD /* KeyboardInputView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6B54AAE5CD4E28D38AF56103 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		1772558F9FE139B471606A66 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BB5CA9B531210DF0B462B6A8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SunnyHop/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.SunnyHop;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7ACD93DBFD9D60E3D3372D48 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SunnyHop/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.SunnyHop;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		91C7428B61671C612BBCC81A /* Build configuration list for PBXProject "SunnyHop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6B54AAE5CD4E28D38AF56103 /* Debug */,
+				1772558F9FE139B471606A66 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6CEC8DCE55A78309224869FE /* Build configuration list for PBXNativeTarget "SunnyHop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB5CA9B531210DF0B462B6A8 /* Debug */,
+				7ACD93DBFD9D60E3D3372D48 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 689A362E5BDD714DB40EA347 /* Project object */;
+}
