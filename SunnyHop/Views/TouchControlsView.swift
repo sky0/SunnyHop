@@ -1,143 +1,164 @@
 import SwiftUI
 
-/// Multi-touch friendly on-screen arcade controls.
-/// Left pad supports thumb sliding seamlessly between Left and Right.
-/// Right side provides independent B (Run/Dash) and A (Jump) buttons.
+/// Button-free full-screen gesture controller for SunnyHop.
+/// - Drag left/right anywhere on screen to walk or run smoothly.
+/// - Drag/swipe upward (or quick tap anywhere) to jump/bounce.
+/// - A soft floating ring tracks the active thumb and disappears on lift.
 struct TouchControlsView: View {
     let input: InputState
 
-    @State private var leftPressed = false
-    @State private var rightPressed = false
-    @State private var runPressed = false
-    @State private var jumpPressed = false
+    @State private var anchor: CGPoint?
+    @State private var current: CGPoint?
+    @State private var touchStartTime: Date?
+    @State private var maxMove: CGFloat = 0
+    @State private var holdingUp = false
+    @State private var showHint = true
+    @State private var jumpPulseWorkItem: DispatchWorkItem?
 
     var body: some View {
-        HStack(alignment: .bottom) {
-            directionalPad
-            Spacer()
-            actionButtons
-        }
-        .padding(.horizontal, 22)
-        .padding(.bottom, 16)
-    }
-
-    private var directionalPad: some View {
-        HStack(spacing: 14) {
-            directionCap(symbol: "chevron.left", isPressed: leftPressed)
-            directionCap(symbol: "chevron.right", isPressed: rightPressed)
-        }
-        .frame(width: 158, height: 74)
-        .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    let isLeft = value.location.x < 79
-                    leftPressed = isLeft
-                    rightPressed = !isLeft
-                    input.left = isLeft
-                    input.right = !isLeft
-                }
-                .onEnded { _ in
-                    leftPressed = false
-                    rightPressed = false
-                    input.left = false
-                    input.right = false
-                }
-        )
-    }
-
-    private func directionCap(symbol: String, isPressed: Bool) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(isPressed ? Color.white.opacity(0.45) : Color.black.opacity(0.32))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(Color.white.opacity(isPressed ? 0.95 : 0.50), lineWidth: 2)
+            // Invisible full-screen gesture surface
+            Color.clear
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            if anchor == nil {
+                                anchor = value.startLocation
+                                touchStartTime = Date()
+                                maxMove = 0
+                                holdingUp = false
+                                dismissHint()
+                            }
+                            current = value.location
+                            applyDrag()
+                        }
+                        .onEnded { _ in
+                            let elapsed = Date().timeIntervalSince(touchStartTime ?? Date())
+                            let wasQuickTap = elapsed < 0.24 && maxMove < 18
+                            let wasQuickFlickUp = holdingUp && elapsed < 0.26
+                            resetTouch()
+                            if wasQuickTap || wasQuickFlickUp {
+                                triggerBouncePulse()
+                            }
+                        }
                 )
-            Image(systemName: symbol)
-                .font(.system(size: 26, weight: .black))
-                .foregroundColor(.white.opacity(isPressed ? 1.0 : 0.85))
-        }
-        .frame(width: 70, height: 64)
-        .scaleEffect(isPressed ? 0.94 : 1.0)
-        .animation(.easeOut(duration: 0.08), value: isPressed)
-    }
 
-    private var actionButtons: some View {
-        HStack(alignment: .bottom, spacing: 18) {
-            // Run (B)
-            arcadeButton(
-                label: "B",
-                sublabel: "RUN",
-                tint: Color(red: 1.0, green: 0.62, blue: 0.14),
-                size: 62,
-                isPressed: runPressed
-            )
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        if !runPressed {
-                            runPressed = true
-                            input.run = true
-                        }
-                    }
-                    .onEnded { _ in
-                        runPressed = false
-                        input.run = false
-                    }
-            )
-
-            // Jump (A)
-            arcadeButton(
-                label: "A",
-                sublabel: "JUMP",
-                tint: Color(red: 0.95, green: 0.24, blue: 0.22),
-                size: 76,
-                isPressed: jumpPressed
-            )
-            .offset(y: -8)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        if !jumpPressed {
-                            jumpPressed = true
-                            input.setJump(true)
-                        }
-                    }
-                    .onEnded { _ in
-                        jumpPressed = false
-                        input.setJump(false)
-                    }
-            )
-        }
-    }
-
-    private func arcadeButton(
-        label: String,
-        sublabel: String,
-        tint: Color,
-        size: CGFloat,
-        isPressed: Bool
-    ) -> some View {
-        ZStack {
-            Circle()
-                .fill(tint.opacity(isPressed ? 0.85 : 0.52))
-                .overlay(
+            // Soft active touch ring (hidden when not touching)
+            if let anchor, let current {
+                let dx = max(-34, min(34, current.x - anchor.x))
+                let dy = max(-34, min(34, current.y - anchor.y))
+                ZStack {
                     Circle()
-                        .stroke(Color.white.opacity(isPressed ? 1.0 : 0.65), lineWidth: 2.5)
-                )
-                .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 3)
-            VStack(spacing: -2) {
-                Text(label)
-                    .font(.system(size: size * 0.34, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
-                Text(sublabel)
-                    .font(.system(size: 8, weight: .heavy, design: .monospaced))
-                    .foregroundColor(.white.opacity(0.9))
+                        .fill(Color.white.opacity(0.08))
+                        .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 2))
+                        .frame(width: 68, height: 68)
+                        .position(anchor)
+                    Circle()
+                        .fill(holdingUp ? Color(red: 1.0, green: 0.86, blue: 0.28).opacity(0.72) : Color.white.opacity(0.50))
+                        .frame(width: 28, height: 28)
+                        .position(x: anchor.x + dx, y: anchor.y + dy)
+                }
+                .allowsHitTesting(false)
+            }
+
+            // Subtle auto-fading hint near the bottom
+            if showHint {
+                VStack {
+                    Spacer()
+                    Text("Drag ◀▶ to run · Tap or swipe ▲ to bounce")
+                        .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                        .foregroundColor(.white.opacity(0.92))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(Color.black.opacity(0.42))
+                        .clipShape(Capsule())
+                        .padding(.bottom, 18)
+                }
+                .transition(.opacity)
+                .allowsHitTesting(false)
             }
         }
-        .frame(width: size, height: size)
-        .scaleEffect(isPressed ? 0.91 : 1.0)
-        .animation(.easeOut(duration: 0.08), value: isPressed)
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.5) {
+                dismissHint()
+            }
+        }
+        .onDisappear {
+            jumpPulseWorkItem?.cancel()
+            resetTouch()
+        }
+    }
+
+    private func dismissHint() {
+        guard showHint else { return }
+        withAnimation(.easeOut(duration: 0.45)) {
+            showHint = false
+        }
+    }
+
+    private func applyDrag() {
+        guard let a = anchor, let c = current else { return }
+        var dx = c.x - a.x
+        let dy = c.y - a.y
+        maxMove = max(maxMove, hypot(dx, dy))
+
+        // Gently follow wide horizontal drags so direction reversal feels instant
+        if abs(dx) > 105 {
+            let newAnchorX = c.x - (dx > 0 ? 105 : -105)
+            anchor = CGPoint(x: newAnchorX, y: a.y)
+            dx = c.x - newAnchorX
+        }
+
+        if dx <= -12 {
+            input.left = true
+            input.right = false
+            input.run = abs(dx) >= 48
+        } else if dx >= 12 {
+            input.right = true
+            input.left = false
+            input.run = abs(dx) >= 48
+        } else {
+            input.left = false
+            input.right = false
+            input.run = false
+        }
+
+        if dy <= -26 {
+            if !holdingUp {
+                holdingUp = true
+                input.setJump(true)
+            }
+        } else if dy > -12 && holdingUp {
+            holdingUp = false
+            input.setJump(false)
+            if dy > 60, let currentAnchor = anchor {
+                anchor = CGPoint(x: currentAnchor.x, y: c.y - 60)
+            }
+        }
+    }
+
+    private func resetTouch() {
+        anchor = nil
+        current = nil
+        touchStartTime = nil
+        holdingUp = false
+        input.left = false
+        input.right = false
+        input.run = false
+        input.setJump(false)
+    }
+
+    private func triggerBouncePulse() {
+        jumpPulseWorkItem?.cancel()
+        input.setJump(false)
+        input.setJump(true)
+        let work = DispatchWorkItem {
+            if !holdingUp {
+                input.setJump(false)
+            }
+        }
+        jumpPulseWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.26, execute: work)
     }
 }

@@ -32,9 +32,9 @@ The full game is also available as an installable Progressive Web App in `docs/`
 - **Procedural Pixel Art & 8-Bit Audio**
   - `PixelArtFactory.swift` generates crisp nearest-neighbor pixel sprites (hero idle/run/jump in Small & Big sizes, enemies, coins, mushrooms, pipes, animated `?` blocks, terrain tiles, clouds, flag pennant).
   - `SoundManager.swift` synthesizes retro square/triangle/noise effects in memory using `AVAudioEngine` with a mute toggle.
-- **Touch & Keyboard Controls**
-  - Multi-touch landscape arcade pad (`◀`/`▶` with smooth thumb sliding, `B` Run, `A` Jump).
-  - Hardware keyboard support for Xcode Simulator and iPad (`Arrow keys` / `A`/`D`, `Space` / `W` / `Up` / `Z` to Jump, `Shift` / `X` to Run, `Esc` / `P` to Pause).
+- **Screen-Only Touch & Keyboard Controls**
+  - Direct full-screen gestures with **no obstructing buttons**: drag `◀`/`▶` anywhere to walk or run smoothly, swipe/drag `▲` (or tap anywhere) to bounce/jump, and tap with a second finger while running to bounce instantly.
+  - Hardware keyboard support for desktop browsers, Xcode Simulator, and iPad (`Arrow keys` / `A`/`D`, `Space` / `W` / `Up` / `Z` to Jump, `Shift` / `X` to Run, `Esc` / `P` to Pause).
 
 ## Running in Xcode (macOS)
 

@@ -45,23 +45,8 @@
     <button id="hudPauseBtn" type="button" class="hud-btn" aria-label="Pause game">❚❚</button>
   </header>
 
-  <!-- Touch Controls -->
-  <nav id="touchControls" class="touch-controls hidden" aria-label="Game controls">
-    <div id="dpad" class="dpad" role="group" aria-label="Directional pad">
-      <div id="dpadLeft" class="dpad-cap" aria-label="Move left">◀</div>
-      <div id="dpadRight" class="dpad-cap" aria-label="Move right">▶</div>
-    </div>
-    <div class="actions">
-      <button id="runBtn" type="button" class="arcade-btn btn-run" aria-label="Run">
-        <span class="btn-key">B</span>
-        <span class="btn-sub">RUN</span>
-      </button>
-      <button id="jumpBtn" type="button" class="arcade-btn btn-jump" aria-label="Jump">
-        <span class="btn-key">A</span>
-        <span class="btn-sub">JUMP</span>
-      </button>
-    </div>
-  </nav>
+  <!-- Subtle auto-fading gesture hint (no buttons!) -->
+  <div id="gestureHint" class="gesture-hint hidden" aria-hidden="true">Drag ◀▶ to run · Tap or swipe ▲ to bounce</div>
 
   <!-- Title Overlay -->
   <section id="titleOverlay" class="overlay title-overlay">
@@ -74,7 +59,7 @@
       <button id="titleMuteBtn" type="button" class="meta-btn">🔊 SOUND ON</button>
       <button id="installBtn" type="button" class="meta-btn hidden">📲 INSTALL APP</button>
     </div>
-    <p class="controls-hint">Touch: D-pad + B/A &nbsp;·&nbsp; Keyboard: Arrows/WASD, Space Jump, Shift Run, P Pause</p>
+    <p class="controls-hint">Screen: Drag ◀▶ to run · Tap or swipe ▲ to bounce &nbsp;·&nbsp; Keys: Arrows/WASD, Space, P</p>
   </section>
 
   <!-- Pause Overlay -->

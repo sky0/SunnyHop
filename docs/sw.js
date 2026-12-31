@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sunnyhop-pwa-v1';
+const CACHE_NAME = 'sunnyhop-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

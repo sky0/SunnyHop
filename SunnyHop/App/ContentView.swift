@@ -41,12 +41,13 @@ struct ContentView: View {
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
 
-            // Active gameplay HUD & controls
+            // Active gameplay full-screen gesture controls + HUD
             if gameState.phase == .playing {
+                TouchControlsView(input: holder.scene.input)
+                    .ignoresSafeArea()
                 VStack(spacing: 0) {
                     HUDView()
                     Spacer()
-                    TouchControlsView(input: holder.scene.input)
                 }
             }
 

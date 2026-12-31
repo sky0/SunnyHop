@@ -57,7 +57,7 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const hudEl = document.getElementById('hud');
-  const touchEl = document.getElementById('touchControls');
+  const gestureHintEl = document.getElementById('gestureHint');
   const hudScore = document.getElementById('hudScore');
   const hudCoins = document.getElementById('hudCoins');
   const hudWorld = document.getElementById('hudWorld');
@@ -233,11 +233,31 @@
     titleBest.textContent = `BEST ${highScore}`;
   }
 
+  let hintTimeout = null;
+  function hideGestureHint() {
+    if (!gestureHintEl) return;
+    gestureHintEl.classList.add('fade-out');
+    if (hintTimeout) { clearTimeout(hintTimeout); hintTimeout = null; }
+  }
+  function showGestureHint() {
+    if (!gestureHintEl) return;
+    gestureHintEl.classList.remove('hidden', 'fade-out');
+    if (hintTimeout) clearTimeout(hintTimeout);
+    hintTimeout = setTimeout(hideGestureHint, 4500);
+  }
+
   function setOverlay(nextPhase) {
+    const prevPhase = phase;
     phase = nextPhase;
     const playing = phase === 'playing';
     hudEl.classList.toggle('hidden', !playing);
-    touchEl.classList.toggle('hidden', !playing);
+    if (playing && prevPhase !== 'playing') {
+      showGestureHint();
+    } else if (!playing) {
+      gestureHintEl.classList.add('hidden');
+      if (hintTimeout) { clearTimeout(hintTimeout); hintTimeout = null; }
+      if (typeof clearScreenTouch === 'function') clearScreenTouch();
+    }
     titleOverlay.classList.toggle('hidden', phase !== 'title');
     pauseOverlay.classList.toggle('hidden', phase !== 'paused');
     clearOverlay.classList.toggle('hidden', phase !== 'levelClear');
@@ -1338,6 +1358,30 @@
       ctx.fillText(p.text, toScreenX(p.x), toScreenY(p.y));
     }
     ctx.restore();
+    // Subtle active touch indicator (no persistent buttons!)
+    if (phase === 'playing' && screenTouch.primaryId !== null) {
+      ctx.save();
+      const ax = screenTouch.anchorX;
+      const ay = screenTouch.anchorY;
+      const cx = screenTouch.currX;
+      const cy = screenTouch.currY;
+      // Outer anchor ring
+      ctx.beginPath();
+      ctx.arc(ax, ay, 34, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+      ctx.stroke();
+      // Inner thumb knob
+      const kx = ax + Math.max(-34, Math.min(34, cx - ax));
+      const ky = ay + Math.max(-34, Math.min(34, cy - ay));
+      ctx.beginPath();
+      ctx.arc(kx, ky, 14, 0, Math.PI * 2);
+      ctx.fillStyle = screenTouch.jumping ? 'rgba(255,220,70,0.68)' : 'rgba(255,255,255,0.48)';
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   function loop(ts) {
@@ -1345,6 +1389,11 @@
     const dt = Math.min(0.0333, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
     update(dt);
+    // Keep bouncing playfully whenever the finger stays dragged UP or tapped on landing
+    if (sceneMode === 'playing' && screenTouch.holdingUp && player.grounded) {
+      input.setJump(false);
+      input.setJump(true);
+    }
     render();
     requestAnimationFrame(loop);
   }
@@ -1382,66 +1431,136 @@
   hudMuteBtn.addEventListener('click', onMute);
   titleMuteBtn.addEventListener('click', onMute);
 
-  // --- Multi-touch D-pad & Action Buttons ---
-  const dpad = document.getElementById('dpad');
-  const dpadLeft = document.getElementById('dpadLeft');
-  const dpadRight = document.getElementById('dpadRight');
-  const runBtn = document.getElementById('runBtn');
-  const jumpBtn = document.getElementById('jumpBtn');
+  // --- Direct Full-Screen Gesture Controls (zero buttons!) ---
+  // Drag left/right anywhere -> walk/run smoothly
+  // Drag/swipe up anywhere (or quick tap / second finger tap) -> bounce/jump!
+  const screenTouch = {
+    primaryId: null,
+    anchorX: 0,
+    anchorY: 0,
+    currX: 0,
+    currY: 0,
+    startTime: 0,
+    maxMove: 0,
+    holdingUp: false,
+    jumping: false,
+    jumpTapTimer: null,
+  };
 
-  let dpadPointerId = null;
-  function updateDpadFromClientX(clientX) {
-    const rect = dpad.getBoundingClientRect();
-    const isLeft = clientX < rect.left + rect.width * 0.5;
-    input.left = isLeft;
-    input.right = !isLeft;
-    dpadLeft.classList.toggle('pressed', isLeft);
-    dpadRight.classList.toggle('pressed', !isLeft);
-  }
-  function clearDpad() {
-    dpadPointerId = null;
+  function clearScreenTouch() {
+    screenTouch.primaryId = null;
+    screenTouch.holdingUp = false;
+    screenTouch.jumping = false;
     input.left = false;
     input.right = false;
-    dpadLeft.classList.remove('pressed');
-    dpadRight.classList.remove('pressed');
+    input.run = false;
+    input.setJump(false);
   }
-  dpad.addEventListener('pointerdown', (e) => {
+
+  function triggerBouncePulse(durationMs = 220) {
+    input.setJump(false);
+    input.setJump(true);
+    screenTouch.jumping = true;
+    if (screenTouch.jumpTapTimer) clearTimeout(screenTouch.jumpTapTimer);
+    screenTouch.jumpTapTimer = setTimeout(() => {
+      if (!screenTouch.holdingUp) {
+        input.setJump(false);
+        screenTouch.jumping = false;
+      }
+      screenTouch.jumpTapTimer = null;
+    }, durationMs);
+  }
+
+  function applyPrimaryDrag() {
+    let dx = screenTouch.currX - screenTouch.anchorX;
+    let dy = screenTouch.currY - screenTouch.anchorY;
+    const dist = Math.hypot(dx, dy);
+    if (dist > screenTouch.maxMove) screenTouch.maxMove = dist;
+
+    // Gently follow horizontal drags past 105px so changing direction feels instant
+    if (Math.abs(dx) > 105) {
+      screenTouch.anchorX = screenTouch.currX - Math.sign(dx) * 105;
+      dx = screenTouch.currX - screenTouch.anchorX;
+    }
+
+    if (dx <= -12) {
+      input.left = true;
+      input.right = false;
+      input.run = Math.abs(dx) >= 48;
+    } else if (dx >= 12) {
+      input.right = true;
+      input.left = false;
+      input.run = Math.abs(dx) >= 48;
+    } else {
+      input.left = false;
+      input.right = false;
+      input.run = false;
+    }
+
+    // Pull/swipe upward -> bounce/jump!
+    if (dy <= -26) {
+      if (!screenTouch.holdingUp) {
+        screenTouch.holdingUp = true;
+        screenTouch.jumping = true;
+        input.setJump(true);
+      }
+    } else if (dy > -12 && screenTouch.holdingUp) {
+      screenTouch.holdingUp = false;
+      screenTouch.jumping = false;
+      input.setJump(false);
+      // Re-center vertical anchor softly if dragged far downward
+      if (dy > 60) {
+        screenTouch.anchorY = screenTouch.currY - 60;
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (phase !== 'playing' || sceneMode !== 'playing') return;
     e.preventDefault();
     audio.unlock();
-    dpadPointerId = e.pointerId;
-    dpad.setPointerCapture(e.pointerId);
-    updateDpadFromClientX(e.clientX);
-  });
-  dpad.addEventListener('pointermove', (e) => {
-    if (e.pointerId === dpadPointerId) updateDpadFromClientX(e.clientX);
-  });
-  dpad.addEventListener('pointerup', (e) => { if (e.pointerId === dpadPointerId) clearDpad(); });
-  dpad.addEventListener('pointercancel', (e) => { if (e.pointerId === dpadPointerId) clearDpad(); });
+    hideGestureHint();
 
-  function bindHoldButton(btn, onChange) {
-    const active = new Set();
-    const release = (e) => {
-      active.delete(e.pointerId);
-      if (active.size === 0) {
-        btn.classList.remove('pressed');
-        onChange(false);
-      }
-    };
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      audio.unlock();
-      btn.setPointerCapture(e.pointerId);
-      active.add(e.pointerId);
-      btn.classList.add('pressed');
-      onChange(true);
-    });
-    btn.addEventListener('pointerup', release);
-    btn.addEventListener('pointercancel', release);
+    if (screenTouch.primaryId === null) {
+      screenTouch.primaryId = e.pointerId;
+      screenTouch.anchorX = e.clientX;
+      screenTouch.anchorY = e.clientY;
+      screenTouch.currX = e.clientX;
+      screenTouch.currY = e.clientY;
+      screenTouch.startTime = performance.now();
+      screenTouch.maxMove = 0;
+      screenTouch.holdingUp = false;
+      screenTouch.jumping = false;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    } else {
+      // Second finger tap anywhere -> instant jump/bounce while running!
+      triggerBouncePulse(240);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== screenTouch.primaryId) return;
+    e.preventDefault();
+    screenTouch.currX = e.clientX;
+    screenTouch.currY = e.clientY;
+    applyPrimaryDrag();
+  });
+
+  function onPointerFinish(e) {
+    if (e.pointerId !== screenTouch.primaryId) return;
+    const elapsedMs = performance.now() - screenTouch.startTime;
+    const wasQuickTap = elapsedMs < 240 && screenTouch.maxMove < 18;
+    const wasQuickFlickUp = screenTouch.holdingUp && elapsedMs < 260;
+    clearScreenTouch();
+    if ((wasQuickTap || wasQuickFlickUp) && sceneMode === 'playing') {
+      // Quick tap or upward flick gives a full lively bounce!
+      triggerBouncePulse(260);
+    }
   }
-  bindHoldButton(runBtn, (down) => { input.run = down; });
-  bindHoldButton(jumpBtn, (down) => { input.setJump(down); });
+  canvas.addEventListener('pointerup', onPointerFinish);
+  canvas.addEventListener('pointercancel', onPointerFinish);
 
-  // --- Keyboard Controls ---
+  // --- Keyboard Controls (desktop / Simulator) ---
   window.addEventListener('keydown', (e) => {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
       e.preventDefault();
@@ -1449,23 +1568,23 @@
     if (e.repeat) return;
     audio.unlock();
     switch (e.code) {
-      case 'ArrowLeft': case 'KeyA': input.left = true; dpadLeft.classList.add('pressed'); break;
-      case 'ArrowRight': case 'KeyD': input.right = true; dpadRight.classList.add('pressed'); break;
+      case 'ArrowLeft': case 'KeyA': input.left = true; hideGestureHint(); break;
+      case 'ArrowRight': case 'KeyD': input.right = true; hideGestureHint(); break;
       case 'Space': case 'ArrowUp': case 'KeyW': case 'KeyZ':
         if (phase === 'title') { startNewGame(selectedLevel); return; }
         input.setJump(true);
-        jumpBtn.classList.add('pressed');
+        hideGestureHint();
         break;
-      case 'ShiftLeft': case 'ShiftRight': case 'KeyX': input.run = true; runBtn.classList.add('pressed'); break;
+      case 'ShiftLeft': case 'ShiftRight': case 'KeyX': input.run = true; break;
       case 'Escape': case 'KeyP': togglePause(); break;
     }
   });
   window.addEventListener('keyup', (e) => {
     switch (e.code) {
-      case 'ArrowLeft': case 'KeyA': input.left = false; dpadLeft.classList.remove('pressed'); break;
-      case 'ArrowRight': case 'KeyD': input.right = false; dpadRight.classList.remove('pressed'); break;
-      case 'Space': case 'ArrowUp': case 'KeyW': case 'KeyZ': input.setJump(false); jumpBtn.classList.remove('pressed'); break;
-      case 'ShiftLeft': case 'ShiftRight': case 'KeyX': input.run = false; runBtn.classList.remove('pressed'); break;
+      case 'ArrowLeft': case 'KeyA': input.left = false; break;
+      case 'ArrowRight': case 'KeyD': input.right = false; break;
+      case 'Space': case 'ArrowUp': case 'KeyW': case 'KeyZ': input.setJump(false); break;
+      case 'ShiftLeft': case 'ShiftRight': case 'KeyX': input.run = false; break;
     }
   });
 
