@@ -1,0 +1,26 @@
+{
+  "name": "SunnyHop — Retro Pixel Platformer",
+  "short_name": "SunnyHop",
+  "description": "A retro-inspired Mario-style 2D pixel platformer with 3 handcrafted worlds and synthesized 8-bit audio.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2856a8",
+  "theme_color": "#3a84f5",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

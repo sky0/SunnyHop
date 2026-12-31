@@ -4,6 +4,13 @@ A retro-inspired 2D side-scrolling platformer for iPhone and iPad built with **S
 
 No external image or audio files are required — all pixel-art sprites, tiles, app icon, and 8-bit chiptune sound effects are generated procedurally.
 
+## Play Online (PWA via GitHub Pages)
+
+The full game is also available as an installable Progressive Web App in `docs/`, synced from the iOS levels, pixel-art sprites, and 8-bit audio:
+
+- **Live URL:** https://sky0.github.io/SunnyHop/
+- Installable on iPhone/iPad (**Share → Add to Home Screen**), Android (**Install app**), and desktop browsers. Works offline via the service worker (`docs/sw.js`).
+
 ## Features
 
 - **3 Handcrafted Worlds** (`LevelData.swift`)

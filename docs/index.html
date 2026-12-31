@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>SunnyHop — Retro Pixel Platformer</title>
+  <meta name="description" content="Play SunnyHop, a retro-inspired Mario-style 2D pixel platformer with 3 handcrafted worlds, procedural sprites, and 8-bit audio. Installable as a PWA on iOS, Android, and desktop." />
+  <meta name="theme-color" content="#3a84f5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SunnyHop" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="SunnyHop platformer game canvas"></canvas>
+
+  <!-- Active HUD -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-stat">
+      <span class="hud-label">SCORE</span>
+      <span id="hudScore" class="hud-value">000000</span>
+    </div>
+    <div class="hud-coins">
+      <span class="coin-dot" aria-hidden="true"></span>
+      <span id="hudCoins" class="hud-value">×00</span>
+    </div>
+    <div class="hud-stat">
+      <span class="hud-label">WORLD</span>
+      <span id="hudWorld" class="hud-value">1-1</span>
+    </div>
+    <div class="hud-stat">
+      <span class="hud-label">TIME</span>
+      <span id="hudTime" class="hud-value">300</span>
+    </div>
+    <div class="hud-stat">
+      <span class="hud-label">LIVES</span>
+      <span id="hudLives" class="hud-lives"></span>
+    </div>
+    <div class="hud-spacer"></div>
+    <button id="hudMuteBtn" type="button" class="hud-btn" aria-label="Mute audio">🔊</button>
+    <button id="hudPauseBtn" type="button" class="hud-btn" aria-label="Pause game">❚❚</button>
+  </header>
+
+  <!-- Touch Controls -->
+  <nav id="touchControls" class="touch-controls hidden" aria-label="Game controls">
+    <div id="dpad" class="dpad" role="group" aria-label="Directional pad">
+      <div id="dpadLeft" class="dpad-cap" aria-label="Move left">◀</div>
+      <div id="dpadRight" class="dpad-cap" aria-label="Move right">▶</div>
+    </div>
+    <div class="actions">
+      <button id="runBtn" type="button" class="arcade-btn btn-run" aria-label="Run">
+        <span class="btn-key">B</span>
+        <span class="btn-sub">RUN</span>
+      </button>
+      <button id="jumpBtn" type="button" class="arcade-btn btn-jump" aria-label="Jump">
+        <span class="btn-key">A</span>
+        <span class="btn-sub">JUMP</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Title Overlay -->
+  <section id="titleOverlay" class="overlay title-overlay">
+    <h1 class="title-logo">SUNNY HOP</h1>
+    <p class="title-subtitle">SUPER PIXEL PLATFORMER</p>
+    <div id="levelSelect" class="level-select" role="group" aria-label="Select world"></div>
+    <button id="playBtn" type="button" class="play-btn">▶ PLAY</button>
+    <div class="title-meta">
+      <span id="titleBest">BEST 0</span>
+      <button id="titleMuteBtn" type="button" class="meta-btn">🔊 SOUND ON</button>
+      <button id="installBtn" type="button" class="meta-btn hidden">📲 INSTALL APP</button>
+    </div>
+    <p class="controls-hint">Touch: D-pad + B/A &nbsp;·&nbsp; Keyboard: Arrows/WASD, Space Jump, Shift Run, P Pause</p>
+  </section>
+
+  <!-- Pause Overlay -->
+  <section id="pauseOverlay" class="overlay modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Paused">
+    <div class="modal-card">
+      <h2 class="modal-title gold">PAUSED</h2>
+      <button id="resumeBtn" type="button" class="modal-btn green">▶ RESUME</button>
+      <button id="restartBtn" type="button" class="modal-btn orange">↺ RESTART LEVEL</button>
+      <button id="pauseTitleBtn" type="button" class="modal-btn slate">⌂ TITLE SCREEN</button>
+    </div>
+  </section>
+
+  <!-- Stage Clear Overlay -->
+  <section id="clearOverlay" class="overlay modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Stage Clear">
+    <div class="modal-card">
+      <h2 class="modal-title green">STAGE CLEAR!</h2>
+      <div class="stat-row"><span>WORLD</span><strong id="clearWorld">1-1</strong></div>
+      <div class="stat-row"><span>TIME BONUS</span><strong id="clearBonus">+0</strong></div>
+      <div class="stat-row"><span>SCORE</span><strong id="clearScore">0</strong></div>
+      <button id="nextLevelBtn" type="button" class="modal-btn green">→ NEXT WORLD</button>
+    </div>
+  </section>
+
+  <!-- Game Over Overlay -->
+  <section id="gameOverOverlay" class="overlay modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Game Over">
+    <div class="modal-card">
+      <h2 class="modal-title red">GAME OVER</h2>
+      <div class="stat-row"><span>SCORE</span><strong id="goScore">0</strong></div>
+      <div class="stat-row"><span>BEST</span><strong id="goBest">0</strong></div>
+      <button id="retryBtn" type="button" class="modal-btn red">↺ PLAY AGAIN</button>
+      <button id="goTitleBtn" type="button" class="modal-btn slate">⌂ TITLE SCREEN</button>
+    </div>
+  </section>
+
+  <!-- Victory Overlay -->
+  <section id="victoryOverlay" class="overlay modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Victory">
+    <div class="modal-card">
+      <h2 class="modal-title gold">YOU WIN!</h2>
+      <p class="modal-sub">ALL WORLDS CLEARED</p>
+      <div class="stat-row"><span>FINAL SCORE</span><strong id="vicScore">0</strong></div>
+      <div class="stat-row"><span id="vicBestLabel">BEST</span><strong id="vicBest">0</strong></div>
+      <button id="playAgainBtn" type="button" class="modal-btn green">★ PLAY AGAIN</button>
+      <button id="vicTitleBtn" type="button" class="modal-btn slate">⌂ TITLE SCREEN</button>
+    </div>
+  </section>
+
+  <script src="./levels.js"></script>
+  <script src="./sprites.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
